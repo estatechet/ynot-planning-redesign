@@ -8,7 +8,7 @@
 <title>YNP 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../popup.css?v=128">
+<link rel="stylesheet" href="../popup.css?v=129">
 <style>
 .pop-prev{max-width:390px}
 .unit-hint{margin-top:6px;font-size:.78rem;color:var(--c-sub)}
@@ -507,10 +507,11 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../js/supabase-config.js?v=128"></script>
-<script src="../js/supabase-client.js?v=128"></script>
-<script src="../js/home-popup.js?v=128"></script>
-<script src="../js/home-stats.js?v=128"></script>
+<script src="../js/supabase-config.js?v=129"></script>
+<script src="../js/supabase-client.js?v=129"></script>
+<script src="../js/home-popup.js?v=129"></script>
+<script src="../js/home-stats.js?v=129"></script>
+<script src="../js/home-report.js?v=129"></script>
 <script>
 // ============================================================
 // 관리자 콘솔
@@ -536,6 +537,7 @@ a{color:inherit;text-decoration:none}
     loginGate.style.display='none'; dashboard.style.display='';
     $('userLabel').textContent = (profile?.real_name || profile?.username || '관리자') + ' 님';
     loadPress();
+    ensureReportCover();   // 최신 리포트 표지가 없으면 조용히 채움
     loadSales();
     loadConsulting();
     loadPopups();
@@ -647,6 +649,33 @@ a{color:inherit;text-decoration:none}
   $('pSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') { pSearch = e.target.value.trim(); pPage = 1; loadPress(); } });
 
   // 보도자료 등록
+  // 최신 Biweekly Report 의 PDF 첫 장을 '<PDF 파일명>.jpg' 로 저장 (메인 표지용)
+  //  true: 새로 저장, false: 실패, null: 할 일 없음(이미 있거나 PDF 아님)
+  async function ensureReportCover(){
+    try {
+      const { data, error } = await window.ynpDB.listReports();
+      if (error) return false;
+      const now = window.ynpLatestReports(data || [])[0];
+      if (!now || !/\.pdf$/i.test(now.url)) return null;
+      const exists = await fetch(now.url + '.jpg?check=' + Date.now(), { method: 'HEAD' });
+      if (exists.ok) return null;
+      const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+      const pdfjs = await import(CDN + 'build/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.mjs';
+      const pdf = await pdfjs.getDocument({ url: now.url, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 760 / page.getViewport({ scale: 1 }).width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport, background: '#fff' }).promise;
+      pdf.destroy();
+      const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', .85));
+      const { error: upErr } = await window.ynpStorage.upload('press', now.url.split('/').pop() + '.jpg', new File([blob], 'cover.jpg', { type: 'image/jpeg' }));
+      if (upErr) throw new Error(upErr.message);
+      return true;
+    } catch (err) { console.warn('[YNP] 리포트 표지 저장 실패', err); return false; }
+  }
+
   $('pressForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const msg = $('pressFormMsg'); clearMsg(msg);
@@ -680,6 +709,12 @@ a{color:inherit;text-decoration:none}
       $('pressForm').reset();
       $('pDate').valueAsDate = new Date();
       pPage = 1; loadPress();
+      if (file_url && window.ynpParseReport({ title })) {
+        btn.textContent = '표지 저장 중…';
+        const saved = await ensureReportCover();
+        if (saved === true) showMsg(msg, 'success', '등록되었습니다. 메인 화면에 표시할 표지도 저장했습니다.');
+        if (saved === false) showMsg(msg, 'success', '등록되었습니다. 표지 이미지를 만들지 못해 메인에는 글자 표지로 표시됩니다.');
+      }
     } catch (err) {
       showMsg(msg, 'error', err.message);
     } finally {
@@ -739,6 +774,7 @@ a{color:inherit;text-decoration:none}
       const { error } = await window.ynpDB.updatePress(row.id, patch);
       if (error) throw new Error(error.message);
       loadPress();
+      ensureReportCover();
     });
   }
 

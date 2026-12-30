@@ -20,9 +20,9 @@
 <title>YNOT Planning | 와이낫플래닝</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=128">
-<link rel="stylesheet" href="css-b2.css?v=128">
-<link rel="stylesheet" href="popup.css?v=128">
+<link rel="stylesheet" href="style.css?v=129">
+<link rel="stylesheet" href="css-b2.css?v=129">
+<link rel="stylesheet" href="popup.css?v=129">
 </head>
 <body>
 
@@ -53,7 +53,7 @@
 </nav>
 
 <!-- HERO -->
-<section id="main-hero">
+<section id="main-hero" data-pg>
   <div class="hero-photo-wrap">
     <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="img/hero-poster.jpg">
       <source src="https://pub-7e8be750a8f645d9a4e263a3854f188f.r2.dev/hero-fade.mp4" type="video/mp4">
@@ -86,6 +86,7 @@
 </section>
 
 <!-- QUICK CARDS -->
+<div class="pg-pair" data-pg>
 <section class="section">
   <div class="wrap">
     <div class="quick-grid">
@@ -162,8 +163,31 @@
   </div>
 </section>
 
+</div>
+
+<!-- BIWEEKLY REPORT (js/home-report.js 가 최신호로 채움) -->
+<section class="rpt" id="homeReport" data-pg hidden>
+  <div class="wrap">
+    <div class="rpt-main">
+      <div data-cover></div>
+      <div>
+        <p class="rpt-eyebrow">BIWEEKLY REPORT</p>
+        <h2><span data-no></span>호를 쌓아온<br>분양시장 인사이트</h2>
+        <p class="rpt-desc">임직원이 직접 조사하고 쓴 리포트를 2주마다 발행합니다.</p>
+        <p class="rpt-now">이번 호 <span data-date></span></p>
+        <ul class="rpt-topics" data-topics></ul>
+        <div class="rpt-btns">
+          <a class="rpt-open" data-open target="_blank" rel="noopener">최신호 보기</a>
+          <a class="rpt-all" href="community.html">지난 리포트 전체보기 →</a>
+        </div>
+      </div>
+    </div>
+    <div class="rpt-past" data-past></div>
+  </div>
+</section>
+
 <!-- ABOUT TEASER -->
-<section class="section section-bg">
+<section class="section section-bg" data-pg>
   <div class="wrap">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
       <div class="rv-l">
@@ -210,7 +234,7 @@
 
 
 <!-- NEWS -->
-<section class="section section-bg">
+<section class="section section-bg pg-news" data-pg>
   <div class="wrap">
     <div class="sec-header" style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;">
       <div>
@@ -240,6 +264,7 @@
 </section>
 
 <!-- CTA BANNER -->
+<div class="pg-end" data-pg>
 <section style="background:var(--c-blue-dk);padding:72px 0;">
   <div class="wrap" style="text-align:center;">
     <p class="rv" style="font-size:.78rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--c-teal);margin-bottom:16px;">Contact Us</p>
@@ -281,16 +306,19 @@
     </div>
   </div>
 </footer>
+</div>
 <button class="scroll-top-btn" id="scrollTopBtn">↑</button>
-<script src="script.js?v=128"></script>
-<script src="js-b2.js?v=128"></script>
+<script src="script.js?v=129"></script>
+<script src="js-b2.js?v=129"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/supabase-config.js?v=128"></script>
-<script src="js/supabase-client.js?v=128"></script>
-<script src="js/home-popup.js?v=128"></script>
-<script src="js/home-stats.js?v=128"></script>
+<script src="js/supabase-config.js?v=129"></script>
+<script src="js/supabase-client.js?v=129"></script>
+<script src="js/home-popup.js?v=129"></script>
+<script src="js/home-stats.js?v=129"></script>
+<script src="js/home-report.js?v=129"></script>
+<script src="js/home-pages.js?v=129"></script>
 
-<script src="js/admin-trigger.js?v=128"></script>
+<script src="js/admin-trigger.js?v=129"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

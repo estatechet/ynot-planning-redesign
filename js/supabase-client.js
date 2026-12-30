@@ -87,6 +87,11 @@
       if (search) q = q.ilike('title', `%${search}%`);
       return q;
     },
+    // 메인 격주 리포트용 (최신 8건 중 js/home-report.js 가 형식에 맞는 것만 사용)
+    async listReports() {
+      return client.from('press_releases').select('id,title,published_at,file_url')
+        .ilike('title', '%weekly%').order('published_at', { ascending: false }).order('id', { ascending: false }).limit(8);
+    },
     async getPress(id) {
       return client.from('press_releases').select('*').eq('id', id).single();
     },
