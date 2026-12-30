@@ -250,7 +250,7 @@
     display:flex;flex-direction:column;gap:18px;
     position:relative;overflow:hidden;
   }
-  .rk-pos-card.closed{opacity:.5;pointer-events:none}
+  .rk-pos-card.closed,.rk-pos-card.closed.rk-rv.in{opacity:.55;pointer-events:none}
   .rk-pos-card:hover{transform:translateY(-6px) scale(1.005);box-shadow:var(--rk-shadow-lg);border-color:var(--rk-brand-lt)}
   .rk-pos-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
   .rk-pos-badge{
@@ -550,7 +550,7 @@
         </div>
       </a>
 
-      <a href="contact.html" class="rk-pos-card rk-rv" style="transition-delay:.18s">
+      <a href="contact.html" class="rk-pos-card rk-rv" data-deadline="2026-08-31" style="transition-delay:.18s">
         <div class="rk-pos-head">
           <h3>금융 분석 담당</h3>
           <span class="rk-pos-badge open">채용중</span>
@@ -697,6 +697,18 @@
   // 자동재생이 차단되거나 이벤트가 오지 않는 환경에서도 영상이 영영 안 보이는 일은 없어야 한다
   setTimeout(show, 4000);
 })();
+</script>
+<script>
+// 채용 카드: data-deadline 날짜가 지나면 자동으로 '채용마감' 표시 (마감일 당일까지는 채용중)
+document.querySelectorAll('.rk-pos-card[data-deadline]').forEach(c => {
+  if (new Date() <= new Date(c.dataset.deadline + 'T23:59:59+09:00')) return;
+  c.classList.add('closed');
+  c.removeAttribute('href');
+  const b = c.querySelector('.rk-pos-badge');
+  b.className = 'rk-pos-badge closed';
+  b.textContent = '채용마감';
+  c.querySelector('.rk-pos-apply').textContent = '모집이 끝났습니다';
+});
 </script>
 </body>
 </html>
