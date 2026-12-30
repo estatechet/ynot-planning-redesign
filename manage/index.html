@@ -8,7 +8,11 @@
 <title>YNP 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../popup.css?v=126">
 <style>
+.pop-prev{max-width:390px}
+.pop-prev .ynp-pop-card{box-shadow:none;border:1px solid var(--c-border)}
+
 :root{
   --c-blue:#0F4B96; --c-blue-dk:#0a356b; --c-teal:#00A8A8;
   --c-text:#1a1a1a; --c-sub:#666; --c-border:#e0e0e0; --c-bg:#f7f8fa;
@@ -137,6 +141,8 @@ a{color:inherit;text-decoration:none}
     <button class="mg-tab active" data-pane="press">보도자료</button>
     <button class="mg-tab" data-pane="sales">분양실적</button>
     <button class="mg-tab" data-pane="consulting">컨설팅실적</button>
+    <button class="mg-tab" data-pane="popups">팝업</button>
+    <button class="mg-tab" data-pane="history">회사연혁</button>
     <button class="mg-tab" data-pane="inquiries">📩 상담 문의 <span id="inqBadge" class="mg-badge" style="display:none">0</span></button>
   </nav>
   <style>
@@ -342,6 +348,109 @@ a{color:inherit;text-decoration:none}
       </div>
     </div>
 
+    <!-- ───────── 메인 팝업 ───────── -->
+    <div id="paneO" class="mg-pane" data-pane="popups">
+      <div class="mg-section">
+        <h3>새 팝업 등록</h3>
+        <p class="desc">메인 화면 하단에 뜨는 현장 카드입니다. 공개된 항목 중 순서가 앞선 3개까지만 표시됩니다.</p>
+        <div id="popFormMsg" class="msg"></div>
+        <form id="popForm">
+          <div class="mg-form-row">
+            <div class="mg-field" style="grid-column:1/-1">
+              <label>현장명 <span style="color:#c0392b">*</span></label>
+              <input id="oName" type="text" required maxlength="40" placeholder="예: 창경궁 롯데캐슬 시그니처">
+            </div>
+            <div class="mg-field">
+              <label>사업 구분</label>
+              <input id="oSub" type="text" maxlength="40" placeholder="예: 근린생활시설 분양대행">
+            </div>
+            <div class="mg-field">
+              <label>세대수 / 호실수</label>
+              <input id="oScale" type="text" maxlength="40" placeholder="예: 620세대">
+            </div>
+            <div class="mg-field">
+              <label>회사 구분</label>
+              <select id="oPlabel"><option>시공사</option><option>발주처</option><option>시행사</option></select>
+            </div>
+            <div class="mg-field">
+              <label>회사명</label>
+              <input id="oPname" type="text" maxlength="30" placeholder="예: 롯데건설">
+            </div>
+            <div class="mg-field">
+              <label>이미지</label>
+              <input id="oImage" type="file" accept="image/*">
+              <p class="hint">가운데를 기준으로 정사각형에 가깝게 잘려 보입니다. 건물이 가운데 있는 이미지를 권장합니다.</p>
+            </div>
+            <div class="mg-field">
+              <label>표시 순서 (큰 값이 왼쪽)</label>
+              <input id="oOrder" type="number" step="1" placeholder="비워두면 맨 앞">
+            </div>
+          </div>
+          <div class="mg-field">
+            <label><input id="oPublished" type="checkbox" checked style="width:auto;margin-right:6px"> 사이트에 즉시 공개</label>
+          </div>
+          <div class="mg-field"><label>미리보기</label><div id="oPreview" class="pop-prev"></div></div>
+          <button id="oSubmitBtn" type="submit" class="btn btn-pri">등록</button>
+        </form>
+      </div>
+
+      <div class="mg-section">
+        <h3>팝업 목록</h3>
+        <div class="mg-toolbar">
+          <button class="btn btn-sec" id="oReloadBtn">새로고침</button>
+          <div class="spacer"></div>
+          <span id="oCount" style="font-size:.78rem;color:var(--c-sub)">—</span>
+        </div>
+        <table class="mg-table">
+          <thead><tr><th style="width:60px">이미지</th><th>현장명</th><th style="width:170px">회사</th><th style="width:70px">순서</th><th style="width:130px">상태</th><th style="width:220px"></th></tr></thead>
+          <tbody id="oBody"><tr><td colspan="6" class="mg-loading">불러오는 중…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ───────── 회사연혁 ───────── -->
+    <div id="paneH" class="mg-pane" data-pane="history">
+      <div class="mg-section">
+        <h3>새 회사연혁 등록</h3>
+        <p class="desc">연도와 내용을 입력하면 회사연혁 페이지의 해당 연도에 추가됩니다. 없는 연도를 입력하면 그 연도가 새로 생깁니다.</p>
+        <div id="histFormMsg" class="msg"></div>
+        <form id="histForm">
+          <div class="mg-form-row">
+            <div class="mg-field">
+              <label>연도 <span style="color:#c0392b">*</span></label>
+              <input id="hYear" type="number" required min="1990" max="2100" step="1">
+            </div>
+            <div class="mg-field">
+              <label>표시 순서 (큰 값이 위)</label>
+              <input id="hOrder" type="number" step="1" placeholder="비워두면 그 연도 맨 위">
+            </div>
+            <div class="mg-field" style="grid-column:1/-1">
+              <label>내용 <span style="color:#c0392b">*</span></label>
+              <input id="hContent" type="text" required maxlength="200" placeholder="예: ○○자이 분양대행 (1,009세대)">
+            </div>
+            <div class="mg-field" style="grid-column:1/-1">
+              <label><input id="hPublished" type="checkbox" checked style="width:auto;margin-right:6px"> 사이트에 즉시 공개</label>
+            </div>
+          </div>
+          <button id="hSubmitBtn" type="submit" class="btn btn-pri">등록</button>
+        </form>
+      </div>
+
+      <div class="mg-section">
+        <h3>회사연혁 목록</h3>
+        <div class="mg-toolbar">
+          <select id="hFilter"><option value="">전체 연도</option></select>
+          <button class="btn btn-sec" id="hReloadBtn">새로고침</button>
+          <div class="spacer"></div>
+          <span id="hCount" style="font-size:.78rem;color:var(--c-sub)">—</span>
+        </div>
+        <table class="mg-table">
+          <thead><tr><th style="width:70px">연도</th><th>내용</th><th style="width:70px">순서</th><th style="width:70px">공개</th><th style="width:140px"></th></tr></thead>
+          <tbody id="hBody"><tr><td colspan="5" class="mg-loading">불러오는 중…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- ───────── 상담 문의 ───────── -->
     <div id="paneI" class="mg-pane" data-pane="inquiries">
       <div class="mg-section">
@@ -396,8 +505,9 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../js/supabase-config.js?v=125"></script>
-<script src="../js/supabase-client.js?v=125"></script>
+<script src="../js/supabase-config.js?v=126"></script>
+<script src="../js/supabase-client.js?v=126"></script>
+<script src="../js/home-popup.js?v=126"></script>
 <script>
 // ============================================================
 // 관리자 콘솔
@@ -425,6 +535,8 @@ a{color:inherit;text-decoration:none}
     loadPress();
     loadSales();
     loadConsulting();
+    loadPopups();
+    loadHistory();
   }
 
   // ─── 로그인 ───
@@ -879,6 +991,237 @@ a{color:inherit;text-decoration:none}
       loadConsulting();
     });
   }
+
+  // ─────────────────────────────────────────────────────────
+  // 메인 팝업
+  // ─────────────────────────────────────────────────────────
+  const POP_MAX = 3;
+  let popRows = [];
+  const nextOrder = rows => rows.reduce((m, r) => Math.max(m, r.display_order), 0) + 1; // 비워두면 맨 앞
+  const orderOr = (id, rows) => $(id).value.trim() === '' ? nextOrder(rows) : (parseInt($(id).value, 10) || 0);
+
+  // 큰 원본도 바로 올릴 수 있게 업로드 전에 800px JPG 로 줄인다
+  async function shrinkImage(file){
+    let bmp;
+    try { bmp = await createImageBitmap(file); }
+    catch (e) { throw new Error('이미지를 읽을 수 없습니다. JPG 또는 PNG 파일로 올려주세요.'); }
+    const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('이미지 변환에 실패했습니다.')), 'image/jpeg', .88));
+  }
+  async function uploadPopImage(file){
+    const objectPath = 'popup_' + Date.now() + '.jpg';
+    const { error } = await window.ynpStorage.upload('results', objectPath, await shrinkImage(file));
+    if (error) throw new Error('이미지 업로드 실패: ' + error.message);
+    return window.ynpStorage.getPublicUrl('results', objectPath);
+  }
+  function readPopForm(p){
+    const partner_name = $(p + 'Pname').value.trim() || null;
+    return {
+      project_name: $(p + 'Name').value.trim(),
+      subtitle: $(p + 'Sub').value.trim() || null,
+      scale: $(p + 'Scale').value.trim() || null,
+      partner_label: partner_name ? $(p + 'Plabel').value : null,
+      partner_name
+    };
+  }
+  // 입력하는 대로 실제 카드 모양을 보여준다
+  function bindPopPreview(p, currentUrl){
+    let blobUrl = null;
+    const draw = () => {
+      const r = readPopForm(p);
+      $(p + 'Preview').innerHTML = window.ynpPopupCard({ ...r, project_name: r.project_name || '현장명', image_url: blobUrl || currentUrl });
+    };
+    ['Name','Sub','Scale','Pname'].forEach(k => $(p + k).addEventListener('input', draw));
+    $(p + 'Plabel').addEventListener('change', draw);
+    $(p + 'Image').addEventListener('change', e => {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : null;
+      draw();
+    });
+    draw();
+    return () => { if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = null; draw(); };
+  }
+  const resetPopPreview = bindPopPreview('o', null);
+
+  async function loadPopups(){
+    const body = $('oBody');
+    const { data, error } = await window.ynpDB.listPopupsAdmin();
+    if (error) { body.innerHTML = `<tr><td colspan="6" class="mg-empty">불러오기 실패: ${esc(error.message)}</td></tr>`; return; }
+    popRows = data || [];
+    $('oCount').textContent = `총 ${popRows.length}건`;
+    if (!popRows.length) { body.innerHTML = '<tr><td colspan="6" class="mg-empty">등록된 팝업이 없습니다. 메인 화면에 팝업이 뜨지 않습니다.</td></tr>'; return; }
+    let shown = 0;
+    body.innerHTML = popRows.map(r => {
+      const state = !r.is_published ? '<span style="color:#c0392b">비공개</span>'
+        : ++shown <= POP_MAX ? '<span style="color:#1e7f4f">메인에 표시 중</span>'
+        : '<span style="color:#92400e">대기 (4번째부터)</span>';
+      return `<tr>
+        <td><div class="thumb" style="${r.image_url ? `background-image:url('${esc(r.image_url)}')` : 'background:linear-gradient(135deg,#0F4B96,#00A8A8)'}"></div></td>
+        <td><div style="font-weight:600">${esc(r.project_name)}</div><div style="font-size:.74rem;color:var(--c-sub)">${esc([r.subtitle, r.scale].filter(Boolean).join(' | '))}</div></td>
+        <td>${esc([r.partner_label, r.partner_name].filter(Boolean).join(' '))}</td>
+        <td>${r.display_order}</td>
+        <td>${state}</td>
+        <td class="act">
+          <button class="btn btn-sec" data-ot="${r.id}">${r.is_published ? '내리기' : '공개'}</button>
+          <button class="btn btn-sec" data-oe="${r.id}">편집</button>
+          <button class="btn btn-danger" data-od="${r.id}">삭제</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  $('oReloadBtn').addEventListener('click', loadPopups);
+
+  $('popForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('popFormMsg'); clearMsg(msg);
+    const row = readPopForm('o');
+    if (!row.project_name) { showMsg(msg, 'error', '현장명은 필수입니다.'); return; }
+    const btn = $('oSubmitBtn');
+    btn.disabled = true; btn.textContent = '등록 중…';
+    try {
+      row.display_order = orderOr('oOrder', popRows);
+      row.is_published = $('oPublished').checked;
+      const img = $('oImage').files[0];
+      if (img) row.image_url = await uploadPopImage(img);
+      const { error } = await window.ynpDB.createPopup(row);
+      if (error) throw new Error(error.message);
+      $('popForm').reset();
+      resetPopPreview();
+      await loadPopups();
+      const waiting = popRows.filter(r => r.is_published).slice(POP_MAX).map(r => r.project_name);
+      showMsg(msg, 'success', '등록되었습니다.' + (waiting.length ? ` 메인에는 최대 ${POP_MAX}개만 표시되어 다음 현장은 대기 상태입니다: ${waiting.join(', ')}` : ''));
+    } catch (err) {
+      showMsg(msg, 'error', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '등록';
+    }
+  });
+
+  $('oBody').addEventListener('click', async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    const id = t.dataset.ot || t.dataset.oe || t.dataset.od;
+    const row = popRows.find(r => String(r.id) === id);
+    if (!row) return alert('항목을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
+    if (t.dataset.od) {
+      if (!confirm(`'${row.project_name}' 팝업을 삭제할까요? 잠시 내리려면 '내리기'를 누르세요.`)) return;
+      const { error } = await window.ynpDB.deletePopup(id);
+      if (error) alert('삭제 실패: ' + error.message); else loadPopups();
+    } else if (t.dataset.ot) {
+      const { error } = await window.ynpDB.updatePopup(id, { is_published: !row.is_published });
+      if (error) alert('변경 실패: ' + error.message); else loadPopups();
+    } else openPopupEdit(row);
+  });
+
+  function openPopupEdit(row){
+    const labels = ['시공사','발주처','시행사'];
+    openModal('팝업 편집', `
+      <div class="mg-field"><label>현장명</label><input id="eoName" type="text" maxlength="40" value="${esc(row.project_name)}"></div>
+      <div class="mg-field"><label>사업 구분</label><input id="eoSub" type="text" maxlength="40" value="${esc(row.subtitle || '')}"></div>
+      <div class="mg-field"><label>세대수 / 호실수</label><input id="eoScale" type="text" maxlength="40" value="${esc(row.scale || '')}"></div>
+      <div class="mg-field"><label>회사 구분</label><select id="eoPlabel">${labels.map(l => `<option ${l === row.partner_label ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="mg-field"><label>회사명</label><input id="eoPname" type="text" maxlength="30" value="${esc(row.partner_name || '')}"></div>
+      <div class="mg-field"><label>새 이미지로 교체 (옵션)</label><input id="eoImage" type="file" accept="image/*"></div>
+      <div class="mg-field"><label>표시 순서 (큰 값이 왼쪽)</label><input id="eoOrder" type="number" step="1" value="${row.display_order}"></div>
+      <div class="mg-field"><label><input id="eoPub" type="checkbox" ${row.is_published ? 'checked' : ''} style="width:auto;margin-right:6px">공개</label></div>
+      <div class="mg-field"><label>미리보기</label><div id="eoPreview" class="pop-prev"></div></div>
+    `, async () => {
+      const patch = readPopForm('eo');
+      if (!patch.project_name) throw new Error('현장명은 필수입니다.');
+      patch.display_order = orderOr('eoOrder', popRows);
+      patch.is_published = $('eoPub').checked;
+      const img = $('eoImage').files[0];
+      if (img) patch.image_url = await uploadPopImage(img);
+      const { error } = await window.ynpDB.updatePopup(row.id, patch);
+      if (error) throw new Error(error.message);
+      loadPopups();
+    });
+    bindPopPreview('eo', row.image_url);
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // 회사연혁
+  // ─────────────────────────────────────────────────────────
+  let histRows = [];
+  const ofYear = y => histRows.filter(r => r.year === y);
+  $('hYear').value = new Date().getFullYear();
+
+  async function loadHistory(){
+    const { data, error } = await window.ynpDB.listHistoryAdmin();
+    if (error) { $('hBody').innerHTML = `<tr><td colspan="5" class="mg-empty">불러오기 실패: ${esc(error.message)}</td></tr>`; return; }
+    histRows = data || [];
+    const sel = $('hFilter'), cur = sel.value;
+    sel.innerHTML = '<option value="">전체 연도</option>' + [...new Set(histRows.map(r => r.year))].map(y => `<option value="${y}">${y}년</option>`).join('');
+    sel.value = cur; if (sel.selectedIndex < 0) sel.value = '';
+    renderHistory();
+  }
+  function renderHistory(){
+    const y = $('hFilter').value;
+    const rows = y ? ofYear(Number(y)) : histRows;
+    $('hCount').textContent = `총 ${rows.length}건`;
+    $('hBody').innerHTML = rows.map(r => `
+      <tr>
+        <td style="font-weight:600">${r.year}</td>
+        <td>${esc(r.content)}</td>
+        <td>${r.display_order}</td>
+        <td>${r.is_published ? '<span style="color:#1e7f4f">공개</span>' : '<span style="color:#c0392b">비공개</span>'}</td>
+        <td class="act">
+          <button class="btn btn-sec" data-he="${r.id}">편집</button>
+          <button class="btn btn-danger" data-hd="${r.id}">삭제</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="5" class="mg-empty">등록된 연혁이 없습니다.</td></tr>';
+  }
+  $('hReloadBtn').addEventListener('click', loadHistory);
+  $('hFilter').addEventListener('change', renderHistory);
+
+  $('histForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('histFormMsg'); clearMsg(msg);
+    const year = parseInt($('hYear').value, 10), content = $('hContent').value.trim();
+    if (!year || !content) { showMsg(msg, 'error', '연도와 내용은 필수입니다.'); return; }
+    const btn = $('hSubmitBtn');
+    btn.disabled = true; btn.textContent = '등록 중…';
+    try {
+      const { error } = await window.ynpDB.createHistory({ year, content, display_order: orderOr('hOrder', ofYear(year)), is_published: $('hPublished').checked });
+      if (error) throw new Error(error.message);
+      showMsg(msg, 'success', '등록되었습니다.');
+      $('hContent').value = ''; $('hOrder').value = '';
+      await loadHistory();
+    } catch (err) {
+      showMsg(msg, 'error', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '등록';
+    }
+  });
+
+  $('hBody').addEventListener('click', async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    const id = t.dataset.he || t.dataset.hd;
+    const row = histRows.find(r => String(r.id) === id);
+    if (!row) return alert('항목을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.');
+    if (t.dataset.hd) {
+      if (!confirm(`이 연혁을 삭제할까요?\n${row.year} ${row.content}`)) return;
+      const { error } = await window.ynpDB.deleteHistory(id);
+      if (error) alert('삭제 실패: ' + error.message); else loadHistory();
+      return;
+    }
+    openModal('회사연혁 편집', `
+      <div class="mg-field"><label>연도</label><input id="ehYear" type="number" min="1990" max="2100" value="${row.year}"></div>
+      <div class="mg-field"><label>내용</label><textarea id="ehContent" maxlength="200">${esc(row.content)}</textarea></div>
+      <div class="mg-field"><label>표시 순서 (큰 값이 위)</label><input id="ehOrder" type="number" step="1" value="${row.display_order}"></div>
+      <div class="mg-field"><label><input id="ehPub" type="checkbox" ${row.is_published ? 'checked' : ''} style="width:auto;margin-right:6px">공개</label></div>
+    `, async () => {
+      const year = parseInt($('ehYear').value, 10), content = $('ehContent').value.trim();
+      if (!year || !content) throw new Error('연도와 내용은 필수입니다.');
+      const { error } = await window.ynpDB.updateHistory(row.id, { year, content, display_order: orderOr('ehOrder', ofYear(year)), is_published: $('ehPub').checked });
+      if (error) throw new Error(error.message);
+      loadHistory();
+    });
+  });
 
   // ─────────────────────────────────────────────────────────
   // 공용 모달

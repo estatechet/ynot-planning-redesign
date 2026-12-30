@@ -6,6 +6,8 @@ Supabase Dashboard → **SQL Editor** → 아래 순서로 붙여넣고 RUN
 
 1. `migrations/001_initial_schema.sql` — 테이블 + RLS 정책
 2. `migrations/002_storage_buckets.sql` — Storage 버킷 + 정책
+3. `migrations/003` ~ `005` — 아이디 로그인, 보도자료 고정, 컨설팅 로고
+4. `migrations/006_popups_history.sql` — 메인 하단 팝업 + 회사연혁 (표, 권한, 초기 데이터)
 
 ## 2. 관리자 계정 생성
 

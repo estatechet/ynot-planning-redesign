@@ -20,8 +20,8 @@
 <title>About YNP | 와이낫플래닝</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=125">
-<link rel="stylesheet" href="css-b2.css?v=125">
+<link rel="stylesheet" href="style.css?v=126">
+<link rel="stylesheet" href="css-b2.css?v=126">
 <style>
   /* CEO 인사말 portrait sticky 작동을 위해 body overflow-x 해제 */
   html,body{overflow-x:clip !important;overflow-y:visible !important}
@@ -199,6 +199,7 @@
           <div class="hist-item">
             <div class="hist-year">2026</div>
             <ul class="hist-list">
+              <li>창경궁 롯데캐슬 시그니처 근린생활시설 분양대행 (20호실, 연면적 1,775.58㎡)</li>
               <li>영종 대방 디에트르 라메르Ⅰ 분양대행 (1,009세대)</li>
               <li>힐스테이트 거제시그니처 분양대행 (1,963세대)</li>
               <li>옥정중앙역 대방 디에트르 분양대행 (3,660세대)</li>
@@ -527,9 +528,13 @@
   </div>
 </footer>
 <button class="scroll-top-btn" id="scrollTopBtn">↑</button>
-<script src="script.js?v=125"></script>
-<script src="js-b2.js?v=125"></script>
-<script src="js/admin-trigger.js?v=125"></script>
+<script src="script.js?v=126"></script>
+<script src="js-b2.js?v=126"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js?v=126"></script>
+<script src="js/supabase-client.js?v=126"></script>
+<script src="js/history.js?v=126"></script>
+<script src="js/admin-trigger.js?v=126"></script>
 <script>
 // nav 메뉴: 패널만 전환, 스크롤은 절대 건들지 않음 (영상 화면 유지)
 const aboutIds = ['ideology','ceo','history','org','location'];

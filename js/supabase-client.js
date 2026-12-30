@@ -165,6 +165,44 @@
       return client.from('consulting_results').delete().eq('id', id);
     },
 
+    // 메인 하단 팝업
+    async listPopups(limit = 3) {
+      return client.from('popups').select('*').eq('is_published', true)
+        .order('display_order', { ascending: false }).order('id', { ascending: false }).limit(limit);
+    },
+    async listPopupsAdmin() {
+      return client.from('popups').select('*')
+        .order('display_order', { ascending: false }).order('id', { ascending: false });
+    },
+    async createPopup(row) {
+      return client.from('popups').insert(row).select().single();
+    },
+    async updatePopup(id, patch) {
+      return client.from('popups').update(patch).eq('id', id).select().single();
+    },
+    async deletePopup(id) {
+      return client.from('popups').delete().eq('id', id);
+    },
+
+    // 회사연혁
+    async listHistory() {
+      return client.from('company_history').select('*').eq('is_published', true)
+        .order('year', { ascending: false }).order('display_order', { ascending: false }).order('id', { ascending: false });
+    },
+    async listHistoryAdmin() {
+      return client.from('company_history').select('*')
+        .order('year', { ascending: false }).order('display_order', { ascending: false }).order('id', { ascending: false });
+    },
+    async createHistory(row) {
+      return client.from('company_history').insert(row).select().single();
+    },
+    async updateHistory(id, patch) {
+      return client.from('company_history').update(patch).eq('id', id).select().single();
+    },
+    async deleteHistory(id) {
+      return client.from('company_history').delete().eq('id', id);
+    },
+
     // ── Inquiries (상담 문의) ────────────────────────────────
     async createInquiry(row) {
       return client.from('inquiries').insert(row).select().single();
