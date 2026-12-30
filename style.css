@@ -186,11 +186,11 @@ ul{list-style:none}
 .hero-line-em em{position:relative;display:inline-block;background:linear-gradient(135deg,var(--c-teal) 0%,#4dd0e1 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
 /* Hero 텍스트 시퀀스 — 영상 속도감 맞춰 단계적 등장 */
-.hero-anim{opacity:0;transform:translateY(28px);filter:blur(6px);animation:heroLineIn 1.1s cubic-bezier(.2,.65,.3,1) forwards;animation-delay:var(--d,0s)}
+.hero-anim{opacity:0;transform:translateY(28px);will-change:transform,opacity;animation:heroLineIn 1.1s cubic-bezier(.2,.65,.3,1) forwards;animation-delay:var(--d,0s)}
 @keyframes heroLineIn{
-  0%{opacity:0;transform:translateY(28px);filter:blur(6px)}
-  60%{opacity:1;filter:blur(0)}
-  100%{opacity:1;transform:translateY(0);filter:blur(0)}
+  0%{opacity:0;transform:translateY(28px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:translateY(0)}
 }
 .hero-p{font-size:.95rem;color:rgba(255,255,255,.62);line-height:1.95;max-width:520px;margin-bottom:34px;font-weight:300}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap}

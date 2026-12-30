@@ -34,14 +34,16 @@
 
   (async function(){
     const { data, error } = await window.ynpDB.listPopups(MAX);
-    if (error) { console.warn('[YNP] popup', error.message); return; }
+    const noPop = () => document.body.classList.remove('has-pop');   // index.html 에서 미리 잡아 둔 자리 되돌리기
+    if (error) { console.warn('[YNP] popup', error.message); return noPop(); }
     const hide = read(localStorage, HIDE_KEY);
     const hidden = hide && hide.day === today() ? hide.ids || [] : [];
     const closed = read(sessionStorage, CLOSED_KEY) || [];
     const all = data || [];
-    if (all.every(r => hidden.includes(r.id))) return;
+    write(localStorage, 'ynp_pop_ids', all.map(r => r.id));   // 다음 접속 때 문구 위치를 처음부터 맞추는 데 사용
+    if (all.every(r => hidden.includes(r.id))) return noPop();
     const rows = all.filter(r => !closed.includes(r.id));
-    if (!rows.length) return;
+    if (!rows.length) return noPop();
 
     document.body.classList.add('has-pop');
     const box = document.createElement('section');
