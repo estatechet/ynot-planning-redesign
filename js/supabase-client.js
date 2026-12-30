@@ -110,6 +110,23 @@
       if (type && type !== '전체') q = q.eq('type', type);
       return q;
     },
+    // 메인 '숫자로 보는' 집계 + 최신 소식용
+    async salesStats() {
+      const PAGE = 1000, MAX_PAGES = 20;
+      let all = [];
+      for (let p = 0; p < MAX_PAGES; p++) {
+        const { data, error } = await client.from('sales_results').select('id,project_name,description,display_order,created_at')
+          .eq('is_published', true).order('id', { ascending: true })
+          .range(p * PAGE, (p + 1) * PAGE - 1);
+        if (error) return { data: null, error };
+        all = all.concat(data || []);
+        if (!data || data.length < PAGE) break;
+      }
+      return { data: all, error: null };
+    },
+    async consultingCount() {
+      return client.from('consulting_results').select('id', { count: 'exact' }).eq('is_published', true).range(0, 0);
+    },
     async listSalesAdmin() {
       return client.from('sales_results').select('*')
         .order('display_order', { ascending: false }).order('id', { ascending: false });
